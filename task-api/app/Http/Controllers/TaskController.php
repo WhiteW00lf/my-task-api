@@ -2,14 +2,62 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Task;
 use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
     public function index() {
+
+        $tasks = Task::all();
         return response()->json([
-            'tasks' => [],
-            'count' => 0
+            'tasks' => $tasks,
+            'count' => $tasks->count()
         ]);
+    }
+
+    public function store(Request $request) {
+        $validators = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'is_completed' => 'boolean'
+        ]);
+
+        $task = Task::create($validators);
+        return response()->json($task, 201);
+    }
+
+    public function show(Task $task) {
+
+        return response()->json($task);
+    }
+
+    public function update(Request $request, Task $task) {
+
+        $validators = $request->validate([
+            'title' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+            'is_completed' => 'boolean'
+        ]);
+
+        $task = Task::findOrFail($task->id);
+
+
+
+        $task->update($validators);
+
+//        dd([
+//            'method' => $request->method(),
+//            'incoming' => $request->all(),
+//            'validated' => $validators,
+//            'task_before' => $task->toArray(),
+//            'task_after' => $task->toArray(),
+//        ]);
+        return response()->json($task);
+    }
+
+    public function destroy(Task $task) {
+        $task->delete();
+        return response()->json("Task deleted successfully", 204);
     }
 }
