@@ -41,4 +41,18 @@ class LoginController extends Controller
         }
 
     }
+
+    public function logout(){
+        $user = Auth::user();
+        if($user){
+            $user->currentAccessToken()->delete();
+            return response()->json([
+                'message' => 'Logout successful',
+            ]);
+        } else {
+            return response()->json([
+                'message' => 'User not authenticated',
+            ], 401);
+        }
+    }
 }
