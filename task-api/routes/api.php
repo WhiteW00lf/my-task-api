@@ -7,11 +7,11 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-
-Route::post('/tasks', [App\Http\Controllers\TaskController::class, 'store']);
-Route::get('/tasks/{task}', [App\Http\Controllers\TaskController::class, 'show']);
-Route::patch('/tasks/{task}', [App\Http\Controllers\TaskController::class, 'update']);
-Route::delete('/tasks/{task}', [App\Http\Controllers\TaskController::class, 'destroy']);
+Route::get('/tasks', [App\Http\Controllers\TaskController::class, 'index'])->middleware('auth:sanctum');
+Route::post('/tasks', [App\Http\Controllers\TaskController::class, 'store'])->middleware('auth:sanctum');
+Route::get('/tasks/{task}', [App\Http\Controllers\TaskController::class, 'show'])->middleware('auth:sanctum');
+Route::patch('/tasks/{task}', [App\Http\Controllers\TaskController::class, 'update'])->middleware('auth:sanctum');
+Route::delete('/tasks/{task}', [App\Http\Controllers\TaskController::class, 'destroy'])->middleware('auth:sanctum');
 Route::post('/signup', [App\Http\Controllers\SignupController::class, 'signup']);
 Route::post('/login', [App\Http\Controllers\LoginController::class, 'login']);
 

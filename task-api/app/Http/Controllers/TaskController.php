@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
-    public function index() {
+    public function index(Request $request) {
 
-        $tasks = Task::all();
+        $tasks = $request->user()->tasks()->get();
         return response()->json([
             'tasks' => $tasks,
             'count' => $tasks->count()
@@ -23,16 +23,29 @@ class TaskController extends Controller
             'is_completed' => 'boolean'
         ]);
 
-        $task = Task::create($validators);
+//        $task = Task::create($validators);
+        $task = $request->user()->tasks()->create($validators);
         return response()->json($task, 201);
     }
 
     public function show(Task $task) {
 
+        if($task->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Unauthorized access to this task',
+            ], 403);
+        }
+
         return response()->json($task);
     }
 
     public function update(Request $request, Task $task) {
+
+        if($task->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Unauthorized access to this task',
+            ], 403);
+        }
 
         $validators = $request->validate([
             'title' => 'sometimes|required|string|max:255',
@@ -40,7 +53,6 @@ class TaskController extends Controller
             'is_completed' => 'boolean'
         ]);
 
-        $task = Task::findOrFail($task->id);
 
 
 
@@ -57,6 +69,12 @@ class TaskController extends Controller
     }
 
     public function destroy(Task $task) {
+        if($task->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Unauthorized access to this task',
+            ], 403);
+        }
+
         $task->delete();
         return response()->json("Task deleted successfully", 204);
     }
